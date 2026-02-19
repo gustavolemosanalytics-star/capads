@@ -31,6 +31,8 @@ class Settings(BaseSettings):
 
     # OpenAI
     OPENAI_API_KEY: str = ""
+    OPENAI_MODEL_PRIMARY: str = "gpt-4.1"
+    OPENAI_MODEL_MINI: str = "gpt-4.1-mini"
 
     # Meta Ads
     META_APP_ID: str = ""

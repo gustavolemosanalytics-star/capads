@@ -13,6 +13,10 @@ settings = get_settings()
 # Cliente async da OpenAI
 client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
 
+# Modelos configuraveis via .env
+MODEL_PRIMARY = settings.OPENAI_MODEL_PRIMARY
+MODEL_MINI = settings.OPENAI_MODEL_MINI
+
 # System prompt padrao para todas as chamadas
 SYSTEM_PROMPT = """Você é um especialista sênior em performance marketing e copywriting para Meta Ads.
 Mercado: Brasil (pt-BR). Moeda: R$.
@@ -37,7 +41,7 @@ async def generate_variations(
     target_audience: str,
     num_variations: int = 3,
 ) -> list[dict]:
-    """Gera variacoes de copy para um criativo usando gpt-4o.
+    """Gera variacoes de copy para um criativo.
 
     Retorna lista de dicts com: headline, primary_text, description, call_to_action, approach, rationale
     """
@@ -76,9 +80,9 @@ Retorne um JSON com a chave "variations" contendo um array de objetos, cada um c
 - "rationale": string (explicação de por que essa variação funciona)"""
 
     try:
-        openai_logger.info("Gerando %d variacoes de copy com gpt-4o", num_variations)
+        openai_logger.info("Gerando %d variacoes de copy com %s", num_variations, MODEL_PRIMARY)
         response = await client.chat.completions.create(
-            model="gpt-4o",
+            model=MODEL_PRIMARY,
             temperature=0.8,
             response_format={"type": "json_object"},
             messages=[
@@ -105,7 +109,7 @@ async def suggest_targeting(
     product_description: str,
     current_targeting: dict | None = None,
 ) -> dict:
-    """Sugere targeting para uma campanha usando gpt-4o-mini.
+    """Sugere targeting para uma campanha.
 
     Retorna dict com: age_min, age_max, genders, interests, locations, rationale
     """
@@ -129,9 +133,9 @@ Retorne um JSON com:
 - "rationale": string (explicação detalhada da estratégia de segmentação)"""
 
     try:
-        openai_logger.info("Sugerindo targeting com gpt-4o-mini")
+        openai_logger.info("Sugerindo targeting com %s", MODEL_MINI)
         response = await client.chat.completions.create(
-            model="gpt-4o-mini",
+            model=MODEL_MINI,
             temperature=0.5,
             response_format={"type": "json_object"},
             messages=[
@@ -159,7 +163,7 @@ async def analyze_performance(
     campaign_objective: str,
     daily_budget: str,
 ) -> dict:
-    """Analisa performance de uma campanha usando gpt-4o.
+    """Analisa performance de uma campanha.
 
     Retorna dict com: diagnosis, health_score, top_issues, recommendations
     """
@@ -188,7 +192,7 @@ Retorne um JSON com:
     try:
         openai_logger.info("Analisando performance da campanha: %s", campaign_name)
         response = await client.chat.completions.create(
-            model="gpt-4o",
+            model=MODEL_PRIMARY,
             temperature=0.3,
             response_format={"type": "json_object"},
             messages=[
